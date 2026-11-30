@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"sync"
 	"time"
 )
 
@@ -15,6 +16,80 @@ type Worktree struct {
 	Parent string
 
 	create bool
+}
+
+type GitRepoRef struct {
+	URL           string
+	Host          string
+	Owner         string
+	Name          string
+	DefaultBranch string
+}
+
+func Setup(repo GitRepoRef, dst string) error {
+
+	stat, err := os.Stat(dst)
+	if err != nil {
+		return err
+	}
+
+	if !stat.IsDir() {
+		dst = filepath.Join(dst, repo.Name)
+		err := os.Mkdir(dst, os.ModePerm)
+		if err != nil {
+			return err
+		}
+	}
+
+	entries, err := os.ReadDir(dst)
+	if err != nil {
+		return err
+	}
+
+	if len(entries) != 0 {
+		return fmt.Errorf("directory is not empty")
+	}
+
+	wg := sync.WaitGroup{}
+
+	var cloneErr error
+	wg.Go(func() {
+		cloneDst := filepath.Join(dst, ".bare")
+		err := Clone(repo.URL, cloneDst, func() string { return "--bare" }, func() string { return "--single-branch" })
+		if err != nil {
+			cloneErr = err
+			return
+		}
+	})
+
+	err = os.WriteFile(filepath.Join(dst, ".git"), []byte("gitdir: ./.bare"), os.ModePerm)
+	if err != nil {
+		return err
+	}
+
+	wg.Wait()
+
+	if cloneErr != nil {
+		// clean up
+		return cloneErr
+	}
+
+	err = configRemote()
+	if err != nil {
+		return err
+	}
+
+	err = Fetch("--all")
+	if err != nil {
+		return err
+	}
+
+	_, err = Create("", dst, repo.DefaultBranch)
+	if err != nil {
+		return err
+	}
+
+	return nil
 }
 
 // Create creates a worktree on `base` branch  at `dst` path
@@ -95,4 +170,18 @@ func (wt Worktree) addArgs() ([]string, error) {
 	args = append(args, wt.Branch)
 
 	return args, nil
+}
+
+func configRemote() error {
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second*60)
+	defer cancel()
+
+	var args []string
+
+	args = append(args, "config", "remote.origin.fetch", "+refs/heads/*:refs/remotes/origin/*")
+
+	cmd := exec.CommandContext(ctx, "git", args...)
+
+	return cmd.Run()
+
 }
