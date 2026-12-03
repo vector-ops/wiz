@@ -2,7 +2,10 @@ package git
 
 import (
 	"context"
+	"fmt"
+	"net/url"
 	"os/exec"
+	"strings"
 	"time"
 )
 
@@ -40,4 +43,32 @@ func Fetch(args ...string) error {
 	cmd := exec.CommandContext(ctx, "git", fArgs...)
 
 	return cmd.Run()
+}
+
+func Parse(uri *url.URL) (GitRepoRef, error) {
+
+	ref := GitRepoRef{}
+
+	raw := uri.String()
+
+	// https://github.com/vector-ops/wiz.git
+	// ssh://git@github.com/vector-ops/wiz.git
+
+	parts := strings.Split(raw, uri.Host+"/")
+	if len(parts) != 2 {
+		return ref, fmt.Errorf("invalid url")
+	}
+
+	parts = strings.Split(parts[1], "/")
+
+	if len(parts) != 2 {
+		return ref, fmt.Errorf("url does not contain repository name")
+	}
+
+	ref.Owner = parts[0]
+	ref.Name = strings.TrimRight(parts[1], ".git")
+	ref.Host = uri.Host
+	ref.URL = raw
+
+	return ref, nil
 }
