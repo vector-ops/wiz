@@ -28,5 +28,6 @@ func init() {
 	// setVersion()
 	// rootCmd.Version = info.Main.Version
 	rootCmd.AddCommand(cloneCmd)
+	rootCmd.AddCommand(addCmd)
 
 }
