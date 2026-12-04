@@ -52,6 +52,8 @@ func Setup(repo GitRepoRef, dst string) error {
 
 	wg := sync.WaitGroup{}
 
+	fmt.Println("Cloning repo...")
+
 	var cloneErr error
 	wg.Go(func() {
 		cloneDst := filepath.Join(dst, ".bare")
@@ -74,20 +76,26 @@ func Setup(repo GitRepoRef, dst string) error {
 		return cloneErr
 	}
 
-	err = configRemote()
+	fmt.Println("Configuring remote...")
+	err = configRemote(dst)
 	if err != nil {
 		return err
 	}
 
-	err = Fetch("--all")
+	fmt.Println("Fetching remote...")
+	err = Fetch(dst, "--all")
 	if err != nil {
 		return err
 	}
 
-	_, err = Create("", dst, repo.DefaultBranch)
+	fmt.Println("Creating", repo.DefaultBranch, "worktree...")
+
+	_, err = Create("", dst, repo.DefaultBranch, repo.DefaultBranch)
 	if err != nil {
 		return err
 	}
+
+	fmt.Println("All done!")
 
 	return nil
 }
@@ -99,7 +107,7 @@ func Setup(repo GitRepoRef, dst string) error {
 //   - already present, it will create a worktree for it
 //   - not present, it will create a new branch
 //   - empty then the last element of `dst` is used as branch name
-func Create(base, dst, branch string) (string, error) {
+func Create(base, repoDir, dst, branch string) (string, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
@@ -108,7 +116,10 @@ func Create(base, dst, branch string) (string, error) {
 	if err != nil {
 		return "", err
 	}
+
 	cmd := exec.CommandContext(ctx, "git", args...)
+
+	cmd.Dir = repoDir
 
 	cmd.Stdout = os.Stdout
 
@@ -172,7 +183,7 @@ func (wt Worktree) addArgs() ([]string, error) {
 	return args, nil
 }
 
-func configRemote() error {
+func configRemote(dst string) error {
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second*60)
 	defer cancel()
 
@@ -181,6 +192,7 @@ func configRemote() error {
 	args = append(args, "config", "remote.origin.fetch", "+refs/heads/*:refs/remotes/origin/*")
 
 	cmd := exec.CommandContext(ctx, "git", args...)
+	cmd.Dir = dst
 
 	return cmd.Run()
 
