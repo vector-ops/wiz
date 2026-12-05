@@ -28,7 +28,7 @@ type GitRepoRef struct {
 
 func Setup(repo GitRepoRef, dst string) error {
 
-	stat, err := os.Stat(dst)
+	stat, err := createDir(dst)
 	if err != nil {
 		return err
 	}
@@ -96,6 +96,7 @@ func Setup(repo GitRepoRef, dst string) error {
 	}
 
 	fmt.Println("All done!")
+	fmt.Printf("Create worktrees using: \n`wiz add <path> [-b create] <branch>`\n\tor\n`git worktree add <path> [-b create] <branch>`\n")
 
 	return nil
 }
@@ -196,4 +197,13 @@ func configRemote(dst string) error {
 
 	return cmd.Run()
 
+}
+
+func createDir(dst string) (os.FileInfo, error) {
+	err := os.MkdirAll(dst, os.ModePerm)
+	if err != nil {
+		return nil, err
+	}
+
+	return os.Stat(dst)
 }
