@@ -5,6 +5,8 @@ before:
     - go mod tidy
 
 builds:
+  - id: "wiz"
+  - main: ./cmd/wiz
   - env:
       - CGO_ENABLED=0
       - GO_ENV=production
