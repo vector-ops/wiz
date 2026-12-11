@@ -72,7 +72,7 @@ func SetupWorktree(repo GitRepoRef, dst string) error {
 	wg.Wait()
 
 	if cloneErr != nil {
-		// clean up
+		os.RemoveAll(dst)
 		return cloneErr
 	}
 
