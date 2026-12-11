@@ -26,7 +26,7 @@ type GitRepoRef struct {
 	DefaultBranch string
 }
 
-func Setup(repo GitRepoRef, dst string) error {
+func SetupWorktree(repo GitRepoRef, dst string) error {
 
 	stat, err := createDir(dst)
 	if err != nil {
@@ -90,7 +90,7 @@ func Setup(repo GitRepoRef, dst string) error {
 
 	fmt.Println("Creating", repo.DefaultBranch, "worktree...")
 
-	_, err = Create("", dst, repo.DefaultBranch, repo.DefaultBranch)
+	_, err = CreateWorktree("", dst, repo.DefaultBranch, repo.DefaultBranch)
 	if err != nil {
 		return err
 	}
@@ -101,14 +101,14 @@ func Setup(repo GitRepoRef, dst string) error {
 	return nil
 }
 
-// Create creates a worktree on `base` branch  at `dst` path
+// CreateWorktree creates a worktree on `base` branch  at `dst` path
 // with `branch`.
 //
 // If branch name is
 //   - already present, it will create a worktree for it
 //   - not present, it will create a new branch
 //   - empty then the last element of `dst` is used as branch name
-func Create(base, repoDir, dst, branch string) (string, error) {
+func CreateWorktree(base, repoDir, dst, branch string) (string, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
@@ -132,9 +132,9 @@ func Create(base, repoDir, dst, branch string) (string, error) {
 	return wt.Path, nil
 }
 
-// Remove will remove the worktree at `dst`.
+// RemoveWorktree will remove the worktree at `dst`.
 // It will return true if the worktree did exist and was removed, false otherwise.
-func Remove(p string) (bool, error) {
+func RemoveWorktree(p string) (bool, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
@@ -150,13 +150,13 @@ func Remove(p string) (bool, error) {
 	return true, nil
 }
 
-// List returns all the worktrees for a git repository.
+// ListWorktrees returns all the worktrees for a git repository.
 // `base` can be any branch of the repository.
-func List(base string) ([]Worktree, error) {
+func ListWorktrees(base string) ([]Worktree, error) {
 	return nil, nil
 }
 
-func Move(wt Worktree, dst string) (bool, error) {
+func MoveWorktrees(wt Worktree, dst string) (bool, error) {
 	return false, nil
 }
 

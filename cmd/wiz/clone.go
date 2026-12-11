@@ -14,15 +14,15 @@ var cloneCmd = &cobra.Command{
 	Long:  "Clone a git repository with base worktree setup",
 	Run: func(cmd *cobra.Command, args []string) {
 		if len(args) < 1 {
-			cmd.PrintErrln("repo url not provided")
+			cmd.PrintErrln("worktree setup failed: repository url not provided")
 		}
 
 		repo := args[0]
 
-		dst := "."
-		if len(args) > 1 {
-			dst = args[1]
+		if len(args) < 2 {
+			cmd.PrintErrln("worktree setup failed: destination folder is not provided")
 		}
+		dst := args[1]
 
 		uri, err := giturls.Parse(repo)
 		if err != nil {
@@ -30,17 +30,17 @@ var cloneCmd = &cobra.Command{
 		}
 
 		if !validURL(uri) {
-			cmd.PrintErrln("invalid url")
+			cmd.PrintErrln("failed to parse url: invalid host")
 		}
 
 		ref, err := git.Parse(uri)
 		if err != nil {
-			cmd.PrintErrln(err)
+			cmd.PrintErrf("failed to parse url: %v\n", err)
 		}
 
-		err = git.Setup(ref, dst)
+		err = git.SetupWorktree(ref, dst)
 		if err != nil {
-			cmd.PrintErrln(err)
+			cmd.PrintErrf("worktree setup failed: %v\n", err)
 		}
 	},
 }
