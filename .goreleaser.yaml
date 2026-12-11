@@ -6,7 +6,12 @@ before:
 
 builds:
   - main: ./cmd/wiz
-  - env:
+    binary: wiz
+    ldflags:
+      - -X=main.Version={{.Version}}
+      - -X=main.Build={{.Date}}
+      - -X=main.devMode=false
+    env:
       - CGO_ENABLED=0
       - GO_ENV=production
     goos:
