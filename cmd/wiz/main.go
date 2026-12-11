@@ -4,8 +4,14 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"runtime/debug"
 
 	"github.com/spf13/cobra"
+)
+
+var (
+	info    debug.BuildInfo
+	Version string
 )
 
 func main() {
@@ -25,9 +31,23 @@ var rootCmd = &cobra.Command{
 }
 
 func init() {
-	// setVersion()
-	// rootCmd.Version = info.Main.Version
+	setVersion()
+	rootCmd.Version = info.Main.Version
 	rootCmd.AddCommand(cloneCmd)
 	rootCmd.AddCommand(addCmd)
 
+}
+
+func setVersion() {
+	if i, ok := debug.ReadBuildInfo(); ok {
+		if i.Main.Version != "(devel)" {
+			info = *i
+		} else {
+			info = debug.BuildInfo{
+				Main: debug.Module{
+					Version: Version,
+				},
+			}
+		}
+	}
 }
