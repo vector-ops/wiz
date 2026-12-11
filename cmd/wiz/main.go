@@ -24,10 +24,9 @@ func main() {
 
 var rootCmd = &cobra.Command{
 	Use:   "wiz",
-	Short: "Manage your worktrees.",
-	Long:  `Wiz is used to manage your git worktrees efficiently.`,
-	Run: func(cmd *cobra.Command, args []string) {
-	},
+	Short: "TUI to manage worktrees.",
+	Long:  `Wiz is a TUI used to manage your git worktrees efficiently.`,
+	Run:   func(cmd *cobra.Command, args []string) {},
 }
 
 func init() {
@@ -35,6 +34,7 @@ func init() {
 	rootCmd.Version = info.Main.Version
 	rootCmd.AddCommand(cloneCmd)
 	rootCmd.AddCommand(addCmd)
+	rootCmd.AddCommand(versionCmd)
 
 }
 
